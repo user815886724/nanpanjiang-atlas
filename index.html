@@ -44,47 +44,90 @@
   #nextNav { right:20px; }
   .nav:hover { background:#fff; }
   .nav[hidden] { display:none; }
+  /* 问题点位弹层：左侧横向大窗口(媒体) + 右侧纵向小窗口(市县概况) */
   #strip {
     position:absolute; z-index:22; top:50%; left:50%; transform:translate(-50%,-50%);
-    display:flex; align-items:center; justify-content:center; gap:16px;
-    max-width:calc(100vw - 120px);
+    display:flex; align-items:stretch; justify-content:center; gap:14px;
+    width:calc(100vw - 160px); max-width:1500px; height:80vh;
   }
-  #mainBox { display:flex; flex-direction:column; align-items:center; justify-content:center; width:max(260px, calc(100vw - 460px)); height:78vh; }
-  #mediaHolder { display:flex; align-items:center; justify-content:center; width:100%; flex:1 1 auto; min-height:0; position:relative; }
-  /* 弱网兜底：视频长时间起不来时给出直链，避免只看到黑屏 */
-  .slowTip {
-    position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
-    display:flex; align-items:center; gap:10px; white-space:nowrap;
-    background:rgba(0,0,0,.72); color:#fff; font-size:13px;
-    padding:7px 13px; border-radius:6px; z-index:5;
+  #mainBox {
+    flex:1 1 auto; min-width:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; position:relative;
+    background:rgba(10,10,10,.55); border-radius:12px; padding:12px;
   }
-  .slowTip a { color:#7fc4ff; text-decoration:underline; }
+  /* 媒体加载提示：避免移动网络下大段空白 */
+  #mediaHint {
+    position:absolute; z-index:2; left:12px; right:12px; top:12px; bottom:58px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    color:#fff; font-size:15px; text-align:center; background:rgba(0,0,0,.32);
+    border-radius:8px; pointer-events:none;
+  }
+  #mediaHint[hidden] { display:none; }
+  #mediaHint .sp {
+    width:30px; height:30px; border:3px solid rgba(255,255,255,.25);
+    border-top-color:#fff; border-radius:50%; animation:spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #mediaHint.slow { pointer-events:auto; background:rgba(0,0,0,.55); }
+  #mediaHint.slow .sp { display:none; }
+  #mediaHint a {
+    display:none; color:#fff; background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.55); border-radius:18px;
+    padding:7px 18px; font-size:14px; text-decoration:none;
+  }
+  #mediaHint.slow a { display:inline-block; }
+  /* 首屏底图加载遮罩 */
+  #boot {
+    position:fixed; inset:0; z-index:60; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:16px;
+    background:#fff; color:#0b5d7a; font-size:15px; letter-spacing:.5px;
+    transition:opacity .3s ease;
+  }
+  #boot.done { opacity:0; pointer-events:none; }
+  #boot .bs {
+    width:34px; height:34px; border:3px solid #d5e7ee; border-top-color:#0b5d7a;
+    border-radius:50%; animation:spin .9s linear infinite;
+  }
+  #mediaHolder { display:flex; align-items:center; justify-content:center; width:100%; flex:1 1 auto; min-height:0; }
   #mainMedia {
     display:block; max-width:100%; max-height:100%; width:auto; height:auto;
-    object-fit:contain; background:#000; box-shadow:0 12px 46px rgba(0,0,0,.5);
+    object-fit:contain; background:#000; box-shadow:0 8px 30px rgba(0,0,0,.5); border-radius:4px;
   }
+  /* 视频：宽度铺满、高度受 max-height 约束，poster 阶段也保持等比不留小图 */
+  video#mainMedia { width:100%; }
   #mediaCaption {
-    flex:0 0 auto; max-width:100%; margin-top:12px; padding:5px 16px;
+    flex:0 0 auto; max-width:100%; margin-top:10px; padding:5px 16px;
     color:#fff; font-size:17px; line-height:1.4; text-align:center;
-    background:rgba(0,0,0,.48); border-radius:5px; word-break:break-all;
+    background:rgba(0,0,0,.5); border-radius:5px; word-break:break-all;
     text-shadow:0 1px 5px rgba(0,0,0,.7);
   }
-  .thumb {
-    flex:0 0 auto; width:112px; height:84px; padding:0; border:2px solid rgba(255,255,255,.85);
-    border-radius:6px; background:rgba(20,20,20,.75); overflow:hidden; cursor:pointer;
-    box-shadow:0 3px 14px rgba(0,0,0,.35); position:relative;
+  /* 右侧市县概况纵栏 */
+  #countyPanel {
+    flex:0 0 clamp(240px, 24vw, 340px); width:clamp(240px, 24vw, 340px);
+    background:rgba(255,255,255,.97); border-radius:12px; padding:16px 18px;
+    box-shadow:0 8px 30px rgba(0,0,0,.35); overflow-y:auto; color:#1a2a33;
   }
-  .thumb:hover { border-color:#fff; }
-  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
-  .thumb .ph {
-    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    color:#fff; font-size:30px; background:linear-gradient(145deg,#444,#111);
+  #countyPanel h3 { margin:0 0 4px; font-size:19px; color:#0b5d7a; letter-spacing:.5px; }
+  #countyPanel .src { font-size:11px; color:#7b8a92; margin-bottom:12px; line-height:1.5; }
+  #countyPanel .sec { margin-bottom:11px; }
+  #countyPanel .sec .tag {
+    display:inline-block; font-size:12px; font-weight:600; color:#fff;
+    background:linear-gradient(90deg,#0e7c9b,#12a3a3); padding:2px 9px; border-radius:4px 4px 4px 0; margin-bottom:4px;
   }
-  .thumb[hidden] { display:none; }
-  .thumbLabel {
-    position:absolute; left:0; right:0; bottom:0; padding:2px 4px;
-    font-size:11px; color:#fff; background:rgba(0,0,0,.55); text-align:center;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  #countyPanel .sec .body { font-size:13px; line-height:1.72; color:#263b45; }
+  #countyPanel .empty { color:#8a969c; font-size:13px; line-height:1.7; text-align:center; padding:30px 8px; }
+  #countyPanel .badge { display:inline-block; font-size:11px; color:#0b5d7a; background:#e2f3f7; padding:2px 8px; border-radius:10px; margin-bottom:8px; }
+  /* 市县名隐形按钮 */
+  .cty {
+    position:absolute; background:transparent; border:0; padding:0; margin:0; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  /* 国控断面隐形按钮：五角星形状、尺寸与图中星标一致；z-index 最高，重叠处优先触发断面 */
+  .stn {
+    position:absolute; width:54px; height:54px; z-index:6;
+    background:transparent; border:0; padding:0; margin:0; cursor:pointer;
+    clip-path:polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    -webkit-tap-highlight-color:transparent;
   }
   /* 移动端缩放控件 */
   #zoomCtl {
@@ -99,6 +142,60 @@
   }
   #zoomCtl button:active { background:#e6e6e6; }
   #zoomCtl[hidden] { display:none; }
+  /* 图层切换：横向紧凑胶囊条，锚定在图例左侧空白处，仅切换底图；位置由 JS 按图例屏幕坐标计算 */
+  #layerPanel {
+    position:absolute; z-index:13; left:14px; top:14px;
+    display:flex; align-items:center; gap:2px;
+    padding:3px; border-radius:18px;
+    background:rgba(255,255,255,.9); border:1px solid rgba(0,0,0,.1);
+    box-shadow:0 2px 8px rgba(0,0,0,.14);
+    -webkit-tap-highlight-color:transparent;
+  }
+  #layerPanel .lpBtn {
+    border:0; border-radius:15px; background:transparent; color:#33474f;
+    font-size:12px; line-height:1; padding:7px 10px; margin:0; cursor:pointer;
+    white-space:nowrap;
+  }
+  #layerPanel .lpBtn.active { background:#0b5d7a; color:#fff; font-weight:600; }
+  #layerPanel[hidden] { display:none; }
+  /* 市县概况弹层（点击图上市县名触发） */
+  #cview { position:fixed; inset:0; z-index:30; display:none; }
+  #cview.open { display:block; }
+  #cmask { position:absolute; inset:0; background:rgba(0,0,0,.30); }
+  #ccard {
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:min(820px, 92vw); max-height:86vh; overflow-y:auto;
+    background:#fff; border-radius:14px; padding:26px 32px 30px; position:relative;
+    box-shadow:0 20px 70px rgba(0,0,0,.45); color:#1a2a33;
+  }
+  #ccard h2 { margin:0 0 6px; font-size:24px; color:#0b5d7a; letter-spacing:.5px; }
+  #ccard .src { font-size:12px; color:#7b8a92; margin-bottom:18px; padding-bottom:12px; border-bottom:2px solid #e2f3f7; }
+  #ccard .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  #ccard .sec { background:#f5fafb; border-left:4px solid #12a3a3; border-radius:0 8px 8px 0; padding:12px 14px; }
+  #ccard .sec .tag { display:block; font-size:14px; font-weight:700; color:#0b5d7a; margin-bottom:6px; }
+  #ccard .sec .body { font-size:13.5px; line-height:1.78; color:#2a3d47; }
+  #cclose {
+    position:absolute; z-index:32; top:14px; right:14px;
+    width:38px; height:38px; border:0; border-radius:50%; background:#0b5d7a; color:#fff;
+    font-size:24px; line-height:1; cursor:pointer; box-shadow:0 3px 12px rgba(0,0,0,.25);
+  }
+  /* 国控断面水质概况弹层（点击图中五角星触发） */
+  #sview { position:fixed; inset:0; z-index:40; display:none; }
+  #sview.open { display:block; }
+  #smask { position:absolute; inset:0; background:rgba(0,0,0,.30); }
+  #scard {
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:min(1280px, 94vw); max-height:90vh; overflow:auto;
+    background:#fff; border-radius:14px; padding:22px 24px 26px; position:relative;
+    box-shadow:0 20px 70px rgba(0,0,0,.45); color:#1a2a33; text-align:center;
+  }
+  #scard h2 { margin:0 40px 14px; font-size:22px; color:#0b5d7a; letter-spacing:.5px; }
+  #scard .simg { display:block; max-width:100%; max-height:76vh; margin:0 auto; border-radius:8px; box-shadow:0 6px 24px rgba(0,0,0,.2); }
+  #sclose {
+    position:absolute; z-index:42; top:14px; right:14px;
+    width:38px; height:38px; border:0; border-radius:50%; background:#0b5d7a; color:#fff;
+    font-size:24px; line-height:1; cursor:pointer; box-shadow:0 3px 12px rgba(0,0,0,.25);
+  }
   /* 移动端适配：媒体层与按钮尺寸 */
   @media (max-width:700px){
     #bar { height:52px; }
@@ -107,12 +204,23 @@
     #close { width:38px; height:38px; top:10px; right:10px; font-size:24px; }
     .nav { width:44px; height:44px; font-size:30px; }
     #prevNav { left:8px; } #nextNav { right:8px; }
-    #strip { gap:8px; max-width:calc(100vw - 108px); }
-    #mainBox { width:calc(100vw - 140px); height:auto; min-width:0; }
+    /* 手机：媒体在上、市县概况在下，纵向排布，整体可滚动 */
+    #strip { flex-direction:column; gap:10px; width:calc(100vw - 90px); height:88vh; overflow-y:auto; }
+    #mainBox { flex:0 0 auto; width:100%; height:auto; padding:8px; }
     #mediaHolder { flex:0 0 auto; }
-    #mainMedia { max-height:52vh; }
-    .thumb { width:56px; height:46px; }
+    #mainMedia { max-height:42vh; }
     #mediaCaption { font-size:13px; margin-top:8px; padding:4px 10px; }
+    #countyPanel { flex:0 0 auto; width:100%; max-height:38vh; padding:12px 14px; }
+    #countyPanel h3 { font-size:16px; }
+    #countyPanel .sec .body { font-size:12px; line-height:1.6; }
+    #ccard { padding:20px 18px; width:94vw; }
+    #ccard h2 { font-size:19px; }
+    #ccard .grid { grid-template-columns:1fr; gap:10px; }
+    #cclose { top:10px; right:10px; width:34px; height:34px; font-size:22px; }
+    #scard { padding:16px 12px 20px; width:96vw; }
+    #scard h2 { font-size:17px; margin:0 36px 10px; }
+    #scard .simg { max-height:74vh; }
+    #sclose { top:8px; right:8px; width:34px; height:34px; font-size:22px; }
     #zoomCtl { right:10px; bottom:12px; }
     #zoomCtl button { width:42px; height:42px; font-size:22px; }
   }
@@ -120,9 +228,10 @@
 </head>
 <body>
 
+<div id="boot"><div class="bs"></div><span>正在加载底图…</span></div>
 <div id="errTip" style="display:none;position:fixed;z-index:99;left:50%;top:50%;transform:translate(-50%,-50%);max-width:88vw;background:#fff;border:2px solid #c62828;border-radius:10px;padding:22px 26px;box-shadow:0 8px 40px rgba(0,0,0,.3);color:#222;font-size:15px;line-height:1.8;">
   <b style="color:#c62828;font-size:18px;">底图未能加载</b><br>
-  请确保 <code>底图.webp</code>、<code>素材</code>、<code>缩略图</code> 三个文件/文件夹与本页面放在<b>同一个文件夹</b>里，<br>
+  请确保 <code>底图.webp</code>、<code>素材</code>、<code>缩略图</code>、<code>断面</code> 等文件/文件夹与本页面放在<b>同一个文件夹</b>里，<br>
   并且是<b>先解压整个压缩包</b>、再打开解压出来的 <code>index.html</code>（不要直接在压缩包里双击）。
 </div>
 <div id="stage">
@@ -134,6 +243,11 @@
     <button id="zoomOut" aria-label="缩小">&#8722;</button>
     <button id="zoomFit" aria-label="复位全图">&#8634;</button>
   </div>
+  <div id="layerPanel" aria-label="图层切换">
+    <button type="button" class="lpBtn active" data-layer="0" title="水系脉络图" aria-label="水系脉络图">水系</button>
+    <button type="button" class="lpBtn" data-layer="1" title="总磷负荷图" aria-label="总磷负荷图">总磷</button>
+    <button type="button" class="lpBtn" data-layer="2" title="水土流失强度图" aria-label="水土流失强度图">水土流失</button>
+  </div>
 </div>
 
 <div id="viewer">
@@ -142,14 +256,28 @@
   <button id="close" aria-label="关闭">&#215;</button>
   <button id="prevNav" class="nav" aria-label="上一项">&#8249;</button>
   <div id="strip">
-    <button id="thumbPrev" class="thumb" aria-label="上一个素材预览"><span class="ph">&#9654;</span></button>
     <div id="mainBox">
       <div id="mediaHolder"></div>
       <div id="mediaCaption"></div>
+      <div id="mediaHint" hidden><div class="sp"></div><span id="hintText">加载中…</span><a id="hintLink" href="#" target="_blank" rel="noopener">在新窗口打开</a></div>
     </div>
-    <button id="thumbNext" class="thumb" aria-label="下一个素材预览"><span class="ph">&#9654;</span></button>
+    <aside id="countyPanel"></aside>
   </div>
   <button id="nextNav" class="nav" aria-label="下一项">&#8250;</button>
+</div>
+
+<div id="cview">
+  <div id="cmask"></div>
+  <div id="ccard"><button id="cclose" aria-label="关闭">&#215;</button></div>
+</div>
+
+<div id="sview">
+  <div id="smask"></div>
+  <div id="scard">
+    <button id="sclose" aria-label="关闭">&#215;</button>
+    <h2 id="stitle"></h2>
+    <img id="simg" class="simg" alt="断面水质概况图">
+  </div>
 </div>
 
 <script>
@@ -216,8 +344,53 @@ var viewer=document.getElementById('viewer'), mainBox=document.getElementById('m
 var mediaHolder=document.getElementById('mediaHolder'), mediaCaption=document.getElementById('mediaCaption');
 var titleEl=document.getElementById('title'), counterEl=document.getElementById('counter');
 var prevNav=document.getElementById('prevNav'), nextNav=document.getElementById('nextNav');
-var thumbPrev=document.getElementById('thumbPrev'), thumbNext=document.getElementById('thumbNext');
+var countyPanel=document.getElementById('countyPanel'), cview=document.getElementById('cview'), ccard=document.getElementById('ccard');
+var sview=document.getElementById('sview');
 var W=3553, H=3477, scale=1, tx=0, ty=0;
+
+/* ===== 区域概况数据（11 个市县，来自「区域概况」docx） ===== */
+var REGION={"华宁县":{title:"华宁县2025年主要统计数据",source:"数据来源：华宁县2025年经济运行分析及统计公报。",sections:[{"t": "经济总量与水平", "x": "地区生产总值158.75亿元，增长5.2%，人均GDP约8.45万元；三次产业结构20.3∶21.6∶58.1。"},{"t": "工业", "x": "全部工业增加值27.97亿元、增长9.6%，规上工业总产值50.05亿元，规上企业32户，营收47.38亿元。"},{"t": "人口", "x": "常住人口18.69万人，城镇化率45.59%，据此推算城镇约8.52万、乡村约10.17万。"},{"t": "农业", "x": "农林牧渔业总产值49.34亿元。粮食16.81万亩、6.49万吨，烤烟8.89万亩，蔬菜44.18万吨，柑橘52.52万吨。生猪出栏11.84万头、存栏7.33万头，牛出栏1.54万头，羊出栏3.40万只。"}]},"宜良县":{title:"宜良县2025年主要统计数据",source:"数据来源：《宜良县2025年国民经济和社会发展统计公报》。",sections:[{"t": "经济总量与水平", "x": "地区生产总值219.88亿元，增长4.0%，人均GDP 58550元；三次产业结构36.5∶13.8∶49.7。"},{"t": "工业", "x": "全部工业增加值23.24亿元、增长4.6%，规上工业增加值增长3.1%，营收107.02亿元；造纸、化工增速较快。"},{"t": "人口", "x": "常住人口37.41万人，城镇22.44万人、乡村14.97万人，城镇化率59.98%。"},{"t": "农业", "x": "农林牧渔业总产值131.48亿元。粮食播种44.37万亩、产量15.07万吨，蔬菜51.4万吨，烤烟1.1万吨，鲜切花12.8亿枝。生猪出栏26.3万头、存栏16.6万头，牛出栏1.06万头，羊出栏4.15万只。"}]},"建水县":{title:"建水县2025年主要统计数据",source:"数据来源：《建水县2025年国民经济和社会发展统计公报》。",sections:[{"t": "经济总量与水平", "x": "地区生产总值284.34亿元，增长5.6%，人均GDP 54745元；三次产业结构19.9∶25.4∶54.7。"},{"t": "工业", "x": "全部工业增加值47.76亿元、下降3.4%；规上工业总产值160.42亿元、增长4.6%。农副食品加工、文教工美用品制造增长较快。"},{"t": "人口", "x": "常住人口51.78万人，城镇28.4万人、乡村23.38万人，城镇化率54.85%。"},{"t": "农业", "x": "农林牧渔业总产值89.29亿元。粮食68.22万亩、23.37万吨，蔬菜60.93万吨，水果61.21万吨。生猪存栏52.7万头、出栏69.62万头，牛出栏3.40万头，羊出栏8.39万只，家禽出栏807.89万只。"}]},"开远市":{title:"开远市2025年主要统计数据",source:"数据来源：开远市政府网2025年经济社会发展概况及政府工作报告。",sections:[{"t": "经济总量与水平", "x": "地区生产总值353.25亿元，增长5.3%，三次产业结构约9.3∶34.1∶56.6，人均GDP约11.07万元（推算）。"},{"t": "工业", "x": "规上工业总产值222.53亿元、增长4.7%，规上工业增加值增长4.6%，规上企业120家；原煤1502万吨、发电量112.73亿千瓦时。"},{"t": "人口", "x": "常住人口31.91万人，城镇化率73.27%，推算城镇约23.38万、乡村约8.53万。"},{"t": "农业", "x": "农林牧渔业总产值49.39亿元。粮食42.84万亩、16.02万吨，蔬菜27.01万吨，水果11.3万吨，鲜切花7.34亿枝。出栏生猪13.82万头、肉牛1.43万头、肉羊5.96万只、家禽478.04万羽。"}]},"昆明市":{title:"昆明市2025年主要统计数据",source:"数据来源：《昆明市2025年国民经济和社会发展统计公报》。",sections:[{"t": "经济总量与水平", "x": "地区生产总值8637.45亿元，增长4.2%，人均GDP 98855元；三次产业结构4.1∶28.7∶67.2。"},{"t": "工业", "x": "全部工业增加值1902.22亿元、增长4.5%，规上工业增加值增长5.1%，营收6798.02亿元；冶金、装备制造业增长较快。"},{"t": "人口", "x": "年末常住人口874.4万人，城镇734.7万人、乡村139.7万人，城镇化率84.02%。"},{"t": "农业", "x": "农林牧渔业总产值589.39亿元。粮食358.13万亩、111.62万吨，蔬菜413.61万吨，鲜切花88.94亿枝，水果53.87万吨；生猪存栏130.30万头、出栏193.35万头，牛出栏21.15万头，羊出栏79.45万只。"}]},"曲靖市":{title:"曲靖市2025年主要统计数据",source:"数据来源：《曲靖市2025年国民经济和社会发展统计公报》。",sections:[{"t": "经济总量与水平", "x": "地区生产总值3777.60亿元，增长3.5%，人均GDP 67355元；三次产业结构14.3∶34.0∶51.7。"},{"t": "工业", "x": "全部工业增加值1064.45亿元、增长2.4%，规上工业增加值增长2.3%，营收2520.71亿元；新能源电池、电子信息、有色冶炼增长较快。"},{"t": "人口", "x": "年末常住人口558.3万人，城镇300.2万人、乡村258.1万人，城镇化率53.77%。"},{"t": "农业", "x": "农林牧渔业总产值870.37亿元。粮食950.49万亩、338.8万吨，蔬菜及食用菌302.78万亩、446.18万吨，烤烟18.20万吨；出栏生猪1008.8万头、肉牛58万头。"}]},"澄江市":{title:"澄江市2025年主要统计数据",source:"数据来源：《澄江市2025年国民经济和社会发展统计公报》。",sections:[{"t": "经济总量与水平", "x": "地区生产总值166.2亿元，增长7.6%，人均GDP 94572元；三次产业结构9.3∶12.8∶77.9。"},{"t": "工业", "x": "全部工业增加值14.3亿元、增长7.8%，规上工业增加值增长14%，营收29.1亿元；黄磷、饲料、商品混凝土产量增长明显。"},{"t": "人口", "x": "常住人口17.53万人，城镇9.27万人、乡村8.26万人（推算），城镇化率52.88%。"},{"t": "农业", "x": "农林牧渔业总产值27.51亿元，播种面积30.30万亩。粮食7.60万亩、2.75万吨，烤烟5.99万亩，蔬菜15.47万亩、14.55万吨，蓝莓产值超11亿元。生猪出栏6601头、存栏4937头，羊出栏4385只。"}]},"玉溪市":{title:"玉溪市2025年主要统计数据",source:"数据来源：《玉溪市2025年国民经济和社会发展统计公报》。",sections:[{"t": "经济总量与水平", "x": "地区生产总值2688.3亿元，增长4.4%，人均GDP 118926元；三次产业结构9.66∶41.36∶48.98。"},{"t": "工业", "x": "全部工业增加值969.8亿元、增长3.8%，规上工业增加值增长4.2%，营收2174.6亿元；黑色金属冶炼压延、有色金属冶炼增长较快。"},{"t": "人口", "x": "常住人口225.5万人，城镇132.7万人、乡村92.8万人，城镇化率58.86%。"},{"t": "农业", "x": "农林牧渔业总产值431.1亿元。粮食63.02万吨，蔬菜357.83万吨，烤烟8.24万吨，甘蔗44.4万吨，水果186.02万吨；播种面积及畜禽出栏存栏公报未列。"}]},"石林彝族自治县":{title:"石林彝族自治县2025年主要统计数据",source:"数据来源：石林县政府网《石林县概况2025》官方栏目。",sections:[{"t": "经济总量与水平", "x": "地区生产总值140.79亿元，增长5.9%，人均GDP 59960元；三次产业结构23.5∶17∶59.5。"},{"t": "工业", "x": "全部工业增加值20.43亿元、增长13.2%，规上工业增加值增长20.2%，居昆明市前列；绿色肉制品总产值25.74亿元。"},{"t": "人口", "x": "常住人口23.37万人。官方仅公布户籍口径城镇11.51万人、乡村13.98万人；常住城乡人口按城镇化率49.29%推算约城镇11.52万、乡村11.85万。"},{"t": "农业", "x": "农林牧渔业总产值60.28亿元。粮食47.65万亩、15.19万吨，烤烟12.6万亩，蔬菜15.97万亩，人参果15.49万亩，花卉3.4万亩，水果26.68万吨；畜禽出栏存栏公报未列。"}]},"红河哈尼族彝族自治州":{title:"红河哈尼族彝族自治州2025年主要统计数据",source:"数据来源：《红河州2025年国民经济和社会发展统计公报》。",sections:[{"t": "经济总量与水平", "x": "地区生产总值3154.52亿元，增长5.5%，人均GDP 72785元；三次产业结构13.0∶35.0∶52.0。"},{"t": "工业", "x": "规上工业增加值增长7.0%，规上企业597户、营收2186.1亿元；十种有色金属141.43万吨，其中电解铝82.99万吨。"},{"t": "人口", "x": "常住人口432.9万人，城镇225万人、乡村207.9万人，城镇化率51.98%。"},{"t": "农业", "x": "农林牧渔业总产值658.39亿元。粮食581.75万亩、189.06万吨，蔬菜270.70万亩，烤烟58.65万亩，水果393.02万吨；生猪存栏269.11万头、出栏370.52万头，家禽出栏4950.46万只，牛羊单独出栏未列。"}]},"陆良县":{title:"陆良县2025年主要统计数据",source:"数据来源：《陆良县2025年国民经济和社会发展统计公报》。",sections:[{"t": "经济总量与水平", "x": "地区生产总值326.06亿元，增长4.4%，人均GDP 56309元；三次产业结构28∶24.3∶47.7。"},{"t": "工业", "x": "规上工业增加值增长12.3%，总产值增长0.9%，营业收入130.68亿元；煤炭洗选、化工、电力供应增势较好。"},{"t": "人口", "x": "常住人口57.56万人，城镇24.47万人、乡村33.09万人，城镇化率42.51%。"},{"t": "农业", "x": "农林牧渔业总产值142.73亿元。粮食播种5.52万公顷、总产33.61万吨，蔬菜74.99万亩、152.16万吨。生猪存栏78.25万头、出栏133.69万头，牛存栏6.5万头，羊存栏21.55万只。"}]},"弥勒市":{title:"弥勒市2025年主要统计数据",source:"数据来源：弥勒市2026年政府工作报告、弥勒市情简介及云南省人民政府网公开报道。",sections:[{"t": "经济总量与水平", "x": "地区生产总值588.39亿元，增长5.2%，占全州比重18.7%、稳居全州第一；人均GDP约11.1万元（按常住人口推算）；三次产业结构5.8∶44.1∶50.1。"},{"t": "工业", "x": "规上工业总产值突破300亿元，其中弥勒产业园区242亿元；烟草及配套、绿色食品、文旅康养3个百亿级产业链基本成形，生物医药、通用航空等新兴产业壮大。"},{"t": "人口", "x": "常住人口53.01万人，城镇化率58.03%，据此推算城镇约30.8万、乡村约22.2万；户籍人口55.38万人。"},{"t": "农业", "x": "农林牧渔业总产值89.68亿元、增长2.8%，居全州第一。菜、果、花、药种植面积78万亩，葡萄、小浆果、中药材、烟草等高原特色农业突出；城镇、农村常住居民人均可支配收入49453元、23469元。"}]},"个旧市":{title:"个旧市2025年主要统计数据",source:"数据来源：《个旧市2025年国民经济和社会发展统计公报》。",sections:[{"t": "经济总量与水平", "x": "地区生产总值437.72亿元，增长5.5%；三次产业结构6.0∶40.8∶53.2，人均地区生产总值106918元、增长6.2%。一般公共预算收入13.38亿元、支出32.52亿元。"},{"t": "工业", "x": "全部工业增加值152.84亿元、增长8.7%，规上工业增加值增长11.4%，规上企业营收856.88亿元、增长14.6%；十种有色金属73.71万吨（锡13.44万吨），有色金属及新材料产值突破671亿元，为世界锡都。"},{"t": "人口", "x": "常住人口40.93万人，城镇化率76.79%，户籍人口35.85万人；人口出生率5.37‰、自然增长率-2.69‰。"},{"t": "农业", "x": "农林牧渔业总产值44.32亿元、增长2.8%。粮食播种23.03万亩、产量7.72万吨，蔬菜及食用菌18.83万吨，园林水果9.4万吨；生猪出栏16.67万头、家禽出栏228.11万只，牛奶3.33万吨。城镇、农村常住居民人均可支配收入49146元、26224元。"}]}};
+/* 市县名在图中的按钮框（3553x3477 坐标系；覆盖文字） */
+var COUNTY_BOXES=[
+ {name:'昆明市',x0:820,y0:780,x1:1160,y1:900},
+ {name:'曲靖市',x0:1930,y0:860,x1:2260,y1:980},
+ {name:'宜良县',x0:1002,y0:942,x1:1309,y1:1035},
+ {name:'陆良县',x0:1818,y0:998,x1:1985,y1:1046},
+ {name:'石林彝族自治县',x0:1284,y0:1421,x1:1740,y1:1467},
+ {name:'澄江市',x0:820,y0:1515,x1:1010,y1:1585},
+ {name:'弥勒市',x0:1360,y0:2052,x1:1528,y1:2110},
+ {name:'玉溪市',x0:478,y0:2031,x1:729,y1:2089},
+ {name:'华宁县',x0:817,y0:1985,x1:1065,y1:2036},
+ {name:'建水县',x0:759,y0:2739,x1:955,y1:2785},
+ {name:'开远市',x0:1415,y0:2641,x1:1612,y1:2686},
+ {name:'红河哈尼族彝族自治州',x0:440,y0:2940,x1:1300,y1:3050}
+];
+/* 问题点位 -> 所属市县（依据标注图「紫色菱形点位县市归属」逐点核对）
+   标注编号: 宜良=1-7/9-10, 陆良=8, 华宁=11-12, 弥勒=13, 开远=14-17, 个旧=18
+   注意: 标注编号与 DATA 数组索引并非一一对应——
+   标注8(磷化工企业排口,天生桥旁) 对应 DATA 索引1; 标注7(西河) 对应 DATA 索引7。 */
+var POINT_COUNTY={0:'宜良县',1:'陆良县',2:'宜良县',3:'宜良县',4:'宜良县',5:'宜良县',6:'宜良县',7:'宜良县',8:'宜良县',9:'宜良县',10:'华宁县',11:'华宁县',12:'弥勒市',13:'开远市',14:'开远市',15:'开远市',16:'开远市',17:'个旧市'};
+/* 国控断面五角星 -> 断面水质概况图（文件名即断面名；中心为 3553x3477 坐标系下星标彩色质心）
+   图中另有「锁龙桥」「设里桥」等断面星，但「断面水质概况」目录未提供对应图片，故不设按钮。 */
+var SECTIONS=[
+ {name:'天生桥', x:1581.0, y:1210.0, img:'断面/天生桥.png'},
+ {name:'狗街',   x:1146.8, y:1388.0, img:'断面/狗街.png'},
+ {name:'禄丰村', x:1113.1, y:1672.5, img:'断面/禄丰村.png'},
+ {name:'盘溪大桥',x:1103.2, y:2074.5, img:'断面/盘溪大桥.png'},
+ {name:'九甸大桥',x:1100.7, y:2132.1, img:'断面/九甸大桥.png'},
+ {name:'江边桥', x:1693.2, y:2300.3, img:'断面/江边桥.png'},
+ {name:'长虹桥', x:1304.0, y:2583.0, img:'断面/长虹桥.png'},
+ {name:'石桥',   x:1314.4, y:2627.8, img:'断面/石桥.png'}
+];
+/* 图层定义：三张底图尺寸比例一致（水系 11103x10866 / 另两张 7402x7244，
+   均按 3553x3477 显示），坐标系与全部交互按钮一致，故仅替换 img.src 即可，
+   不影响点位菱形、市县名、断面星标等任何交互的触发与内容。 */
+var LAYERS=[
+  {name:'水系脉络图',   src:'底图.webp'},
+  {name:'总磷负荷图',   src:'底图_总磷.webp'},
+  {name:'水土流失强度图', src:'底图_水土流失.webp'}
+];
+var curLayer=0;
 var dragging=false, moved=false, sx=0, sy=0, stx=0, sty=0;
 var point=-1, cur=0, opened=false;
 /* 多点触控状态：pointers 记录每个触点的画布内坐标 */
@@ -249,7 +422,106 @@ function zoomAt(px,py,ns){
   }
 })();
 
-function apply(){ canvas.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')'; }
+/* 生成市县名隐形按钮：覆盖图上市县文字，点击弹出该市县统计数据 */
+(function(){
+  for(var i=0;i<COUNTY_BOXES.length;i++){
+    var c=COUNTY_BOXES[i];
+    var b=document.createElement('button');
+    b.className='cty';
+    b.setAttribute('data-county',c.name);
+    b.setAttribute('aria-label',c.name+' 主要统计数据');
+    b.style.left=c.x0+'px';
+    b.style.top=c.y0+'px';
+    b.style.width=(c.x1-c.x0)+'px';
+    b.style.height=(c.y1-c.y0)+'px';
+    b.addEventListener('click',function(e){
+      if(moved) return;
+      e.stopPropagation();
+      openCounty(this.getAttribute('data-county'));
+    });
+    canvas.appendChild(b);
+  }
+})();
+
+/* 生成国控断面五角星隐形按钮：54x54 星形，尺寸与图中星标一致。
+   最后追加且 z-index:6 最高，重叠处点击优先触发断面水质概况。 */
+(function(){
+  for(var i=0;i<SECTIONS.length;i++){
+    var s=SECTIONS[i];
+    var b=document.createElement('button');
+    b.className='stn';
+    b.setAttribute('data-stn',s.name);
+    b.setAttribute('aria-label',s.name+' 断面水质概况');
+    b.style.left=(s.x-27)+'px';
+    b.style.top=(s.y-27)+'px';
+    b.addEventListener('click',function(e){
+      if(moved) return;
+      e.stopPropagation();
+      openSection(this.getAttribute('data-stn'));
+    });
+    canvas.appendChild(b);
+  }
+})();
+
+function apply(){
+  canvas.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')';
+  positionLayerPanel();
+}
+
+/* ===== 图层切换 =====
+   图例框（图例二字及色块）在 3553x3477 坐标系中约 x[2980,3500] y[2790,3400]，
+   位于整图右下角。面板锚定在图例“左侧空白处”：以图例左边缘的屏幕坐标为右边界，
+   垂直方向与图例中部对齐；随缩放/平移实时跟随，并夹在视口内避免跑出屏幕。 */
+var LEGEND={x0:2980, x1:3500, y0:2790, y1:3400};
+function positionLayerPanel(){
+  var p=document.getElementById('layerPanel');
+  if(!p) return;
+  var v=viewSize();
+  var pw=p.offsetWidth||150, ph=p.offsetHeight||30;
+  /* 图例左边缘、偏上位置的屏幕坐标（stage 局部坐标，与 tx/ty 同基准）。
+     竖向锚点由图例中部上移到图例上部，整体更靠上，避免手机底部菜单栏遮挡。 */
+  var edgeX=tx+LEGEND.x0*scale;
+  var anchorY=ty+(LEGEND.y0+30)*scale;
+  var gap=12;
+  var left=edgeX-pw-gap;
+  var top=anchorY-ph/2;
+  /* 视口夹取：顶部留 8px；底部预留 56px 给手机浏览器自带菜单栏 / 安全区 */
+  var bottomSafe=56;
+  left=Math.max(8, Math.min(left, v.w-pw-8));
+  var maxTop=Math.max(8, v.h-ph-bottomSafe);
+  top=Math.max(8, Math.min(top, maxTop));
+  p.style.left=Math.round(left)+'px';
+  p.style.top=Math.round(top)+'px';
+}
+function switchLayer(idx){
+  if(idx<0 || idx>=LAYERS.length || idx===curLayer) return;
+  curLayer=idx;
+  var img=document.getElementById('basemap');
+  img.src=LAYERS[idx].src;
+  img.alt=LAYERS[idx].name;
+  var btns=document.querySelectorAll('#layerPanel .lpBtn');
+  for(var i=0;i<btns.length;i++){
+    if(parseInt(btns[i].getAttribute('data-layer'),10)===idx) btns[i].classList.add('active');
+    else btns[i].classList.remove('active');
+  }
+}
+/* 图层按钮：阻止 pointerdown 冒泡，避免触发底图拖动/缩放手势 */
+(function(){
+  var p=document.getElementById('layerPanel');
+  p.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
+  p.addEventListener('wheel',function(e){ e.stopPropagation(); },{passive:true});
+  p.addEventListener('dblclick',function(e){ e.stopPropagation(); });
+  var btns=p.querySelectorAll('.lpBtn');
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener('click',function(e){
+      e.stopPropagation();
+      if(moved) return;
+      switchLayer(parseInt(this.getAttribute('data-layer'),10));
+    });
+  }
+  /* 预加载两张新底图，切换无白屏 */
+  for(var j=1;j<LAYERS.length;j++){ var im=new Image(); im.src=LAYERS[j].src; }
+})();
 /* 取视口尺寸并兜底：某些浏览器在脚本执行时 clientWidth 可能为 0，
    若不兜底会导致 scale=0、底图被缩成一个点，表现为“白屏/打不开” */
 function viewSize(){
@@ -367,45 +639,65 @@ function stopMedia(){
   if(old){ try{ old.pause(); old.removeAttribute('src'); old.load(); }catch(err){} }
   mediaHolder.innerHTML='';
   mediaCaption.textContent='';
+  hideHint();
 }
-/* 视频 9 秒仍未起播时，浮层提示并给直链（弱网/解码不支持时的退路） */
-function slowTip(v,item){
-  var t=document.createElement('div');
-  t.className='slowTip';
-  t.appendChild(document.createTextNode('视频加载较慢'));
-  var a=document.createElement('a');
-  a.href=item.p; a.target='_blank'; a.rel='noopener'; a.textContent='在新窗口播放';
-  t.appendChild(a);
-  var done=false;
-  function clear(){ done=true; if(t.parentNode) t.parentNode.removeChild(t); }
-  v.addEventListener('playing',clear);
-  v.addEventListener('timeupdate',function(){ if(v.currentTime>0.2) clear(); });
-  v.addEventListener('error',function(){ if(!done && mediaHolder.contains(v)) mediaHolder.appendChild(t); });
-  setTimeout(function(){ if(!done && (!v.readyState || v.readyState<3)) mediaHolder.appendChild(t); },9000);
+/* ===== 媒体加载提示（移动网络下避免长时间空白） ===== */
+var hintEl=document.getElementById('mediaHint'), hintText=document.getElementById('hintText'),
+    hintLink=document.getElementById('hintLink'), hintTimer=null;
+function showHint(text){ hintText.textContent=text||'加载中…'; hintEl.classList.remove('slow'); hintEl.hidden=false; }
+function hideHint(){ hintEl.hidden=true; hintEl.classList.remove('slow'); if(hintTimer){ clearTimeout(hintTimer); hintTimer=null; } }
+function slowTip(src, text){
+  if(hintTimer) clearTimeout(hintTimer);
+  hintTimer=setTimeout(function(){
+    hintEl.classList.add('slow');
+    hintText.textContent=text||'网络较慢，仍在加载…';
+    hintLink.href=src;
+  }, 9000);
 }
-function fillThumb(el,item){
-  el.innerHTML='';
-  var img=document.createElement('img');
-  img.src=item?item.t:'';
-  img.alt='';
-  img.onerror=function(){ el.innerHTML='<span class="ph">&#9654;</span>'; };
-  el.appendChild(img);
-  if(item){
-    var lb=document.createElement('div'); lb.className='thumbLabel'; lb.textContent=item.l;
-    el.appendChild(lb);
+/* 生成市县概况 HTML（compact=是否用于右侧窄栏） */
+function regionHTML(name, compact){
+  var info=REGION[name];
+  if(!info){
+    return compact
+      ? '<span class="badge">所属市县</span><h3>'+name+'</h3><div class="empty">该市县暂无统计数据材料</div>'
+      : '<h2>'+name+'</h2><div class="src">暂无该市县的统计数据材料</div>';
   }
+  var h='';
+  if(compact){
+    h+='<span class="badge">点位所属市县</span><h3>'+name+'</h3>';
+    h+='<div class="src">'+info.source.replace(/^数据来源：/,'')+'</div>';
+    for(var i=0;i<info.sections.length;i++){
+      var sec=info.sections[i];
+      h+='<div class="sec"><span class="tag">'+sec.t+'</span><div class="body">'+sec.x+'</div></div>';
+    }
+  }else{
+    h+='<h2>'+info.title+'</h2><div class="src">'+info.source+'</div><div class="grid">';
+    for(var j=0;j<info.sections.length;j++){
+      var s2=info.sections[j];
+      h+='<div class="sec"><span class="tag">'+s2.t+'</span><div class="body">'+s2.x+'</div></div>';
+    }
+    h+='</div>';
+  }
+  return h;
 }
 function render(){
   stopMedia();
   if(point<0) return;
-  var list=DATA[point].media, item=list[cur], el;
+  var list=DATA[point].media, item=list[cur], el, ready=false;
+  function onReady(){ if(ready) return; ready=true; hideHint(); }
   if(item.v){
     el=document.createElement('video');
     el.src=item.p; el.controls=true; el.playsInline=true;
     el.setAttribute('playsinline',''); el.loop=false;
     el.id='mainMedia';
+    if(item.t) el.poster=item.t;      /* 先用小缩略图占位，首帧出现前不至于黑屏 */
     mediaHolder.appendChild(el);
-    slowTip(el,item);
+    showHint('视频加载中…');
+    slowTip(item.p,'视频加载较慢，可点这里在新窗口播放');
+    el.addEventListener('loadeddata',onReady);
+    el.addEventListener('canplay',onReady);
+    el.addEventListener('playing',onReady);
+    el.addEventListener('error',function(){ hintEl.classList.add('slow'); hintText.textContent='视频加载失败'; hintLink.href=item.p; });
     var p=el.play();
     if(p&&p.catch) p.catch(function(){ el.muted=true; var q=el.play(); if(q&&q.catch) q.catch(function(){}); });
   }else{
@@ -413,17 +705,21 @@ function render(){
     el.src=item.p; el.alt=item.l;
     el.id='mainMedia';
     mediaHolder.appendChild(el);
+    if(el.complete && el.naturalWidth) onReady();
+    else{
+      showHint('图片加载中…');
+      slowTip(item.p,'图片加载较慢，可点这里在新窗口查看');
+      el.addEventListener('load',onReady);
+      el.addEventListener('error',function(){ hideHint(); });
+    }
   }
   titleEl.textContent=DATA[point].name;
   counterEl.textContent=(cur+1)+' / '+list.length+'  '+item.l;
   mediaCaption.textContent=item.l;
+  /* 右侧纵栏显示该点位所属市县概况 */
+  countyPanel.innerHTML=regionHTML(POINT_COUNTY[point]||'', true);
   var many=list.length>1;
   prevNav.hidden=!many; nextNav.hidden=!many;
-  thumbPrev.hidden=!many; thumbNext.hidden=!many;
-  if(many){
-    fillThumb(thumbPrev,list[(cur-1+list.length)%list.length]);
-    fillThumb(thumbNext,list[(cur+1)%list.length]);
-  }
 }
 function openViewer(i){
   if(!DATA[i]||!DATA[i].media.length) return;
@@ -444,19 +740,63 @@ function step(d){
   if(n<2) return;
   cur=(cur+d+n)%n; render();
 }
+/* 市县概况弹层 */
+function openCounty(name){
+  ccard.innerHTML='<button id="cclose" aria-label="关闭">&#215;</button>'+regionHTML(name,false);
+  document.getElementById('cclose').addEventListener('click',function(e){ e.stopPropagation(); closeCounty(); });
+  cview.classList.add('open');
+  document.getElementById('zoomCtl').hidden=true;
+}
+function closeCounty(){
+  cview.classList.remove('open');
+  document.getElementById('zoomCtl').hidden=false;
+}
+/* 国控断面水质概况弹层 */
+function openSection(name){
+  var s=null;
+  for(var i=0;i<SECTIONS.length;i++){ if(SECTIONS[i].name===name){ s=SECTIONS[i]; break; } }
+  if(!s) return;
+  document.getElementById('stitle').textContent=s.name+' · 断面水质概况';
+  var img=document.getElementById('simg');
+  img.src=s.img; img.alt=s.name+'断面水质概况图';
+  sview.classList.add('open');
+  document.getElementById('zoomCtl').hidden=true;
+}
+function closeSection(){
+  sview.classList.remove('open');
+  document.getElementById('zoomCtl').hidden=false;
+}
 document.getElementById('close').addEventListener('click',function(e){ e.stopPropagation(); closeViewer(); });
 document.getElementById('mask').addEventListener('click',closeViewer);
+document.getElementById('cmask').addEventListener('click',closeCounty);
+document.getElementById('sclose').addEventListener('click',function(e){ e.stopPropagation(); closeSection(); });
+document.getElementById('smask').addEventListener('click',closeSection);
 prevNav.addEventListener('click',function(e){ e.stopPropagation(); step(-1); });
 nextNav.addEventListener('click',function(e){ e.stopPropagation(); step(1); });
-thumbPrev.addEventListener('click',function(e){ e.stopPropagation(); step(-1); });
-thumbNext.addEventListener('click',function(e){ e.stopPropagation(); step(1); });
 document.addEventListener('keydown',function(e){
+  if(sview.classList.contains('open')){
+    if(e.key==='Escape') closeSection();
+    return;
+  }
+  if(cview.classList.contains('open')){
+    if(e.key==='Escape') closeCounty();
+    return;
+  }
   if(!opened) return;
   if(e.key==='Escape') closeViewer();
   else if(e.key==='ArrowLeft') step(-1);
   else if(e.key==='ArrowRight') step(1);
 });
 window.addEventListener('resize',fit);
+/* 首屏遮罩：底图解码完成后淡出 */
+(function(){
+  var boot=document.getElementById('boot'), bm=document.getElementById('basemap');
+  function done(){ if(!boot) return; boot.classList.add('done'); setTimeout(function(){ boot.style.display='none'; },400); }
+  if(!bm){ done(); return; }
+  if(bm.complete && bm.naturalWidth) done();
+  else{ bm.addEventListener('load',done); bm.addEventListener('error',done); }
+  setTimeout(done, 10000); /* 兜底：任何异常都不要卡在启动页 */
+})();
 /* 底图加载失败给出明确提示，避免纯白屏无从排查 */
 (function(){
   var img=document.getElementById('basemap');
